@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DataPath — DE & DS Roadmap</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #09090f;
+    --bg2: #111118;
+    --bg3: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f8;
+    --muted: #8888aa;
+    --accent1: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffa94d;
+    --accent5: #74c0fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(9,9,15,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--text); }
+  .nav-logo span { color: var(--accent1); }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab {
+    background: none; border: none; color: var(--muted); font-family: 'Inter', sans-serif;
+    font-size: 0.85rem; padding: 6px 14px; border-radius: 6px; cursor: pointer; transition: all 0.18s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--bg3); }
+  .nav-tab.active { color: var(--text); background: var(--bg3); }
+  .nav-search {
+    flex: 1; max-width: 300px; margin: 0 1rem;
+    position: relative;
+  }
+  .nav-search input {
+    width: 100%; background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); padding: 6px 12px; font-size: 0.8rem; outline: none;
+  }
+  .nav-search input:focus { border-color: var(--accent1); }
+  .nav-search-results {
+    position: absolute; top: 100%; left: 0; right: 0; background: var(--bg2);
+    border: 1px solid var(--border); border-radius: 8px; max-height: 300px; overflow-y: auto;
+    z-index: 1000; display: none;
+  }
+  .search-result {
+    padding: 8px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    transition: background 0.15s;
+  }
+  .search-result:hover { background: var(--bg3); }
+  .search-result:last-child { border-bottom: none; }
+  .search-result-type { font-size: 0.7rem; color: var(--accent1); text-transform: uppercase; }
+  .search-result-title { font-size: 0.85rem; margin: 2px 0; }
+  .search-result-meta { font-size: 0.75rem; color: var(--muted); }
+  .progress-badge {
+    font-family: 'DM Mono', monospace; font-size: 0.78rem;
+    background: rgba(108,99,255,0.15); color: var(--accent1);
+    border: 1px solid rgba(108,99,255,0.3); border-radius: 20px; padding: 4px 12px;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero { text-align: center; padding: 3rem 0 2.5rem; }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace; font-size: 0.75rem; letter-spacing: 0.12em;
+    color: var(--accent2); text-transform: uppercase; margin-bottom: 1rem;
+  }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+  .hero h1 em { font-style: normal; color: var(--accent1); }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 560px; margin: 0 auto 2rem; line-height: 1.7; }
+  .path-picker { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .path-btn {
+    border: 1px solid var(--border2); background: var(--bg2); color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 0.875rem; padding: 10px 22px;
+    border-radius: 8px; cursor: pointer; transition: all 0.2s; font-weight: 500;
+  }
+  .path-btn:hover, .path-btn.active { border-color: var(--accent1); background: rgba(108,99,255,0.12); color: var(--accent1); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 2rem 0;
+  }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.25rem; text-align: center;
+  }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; }
+  .stat-label { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+
+  /* STREAK */
+  .streak-badge {
+    position: absolute; top: -8px; right: -8px; background: linear-gradient(135deg, #ff6b6b, #ffa94d);
+    color: white; font-family: 'DM Mono', monospace; font-size: 0.7rem; padding: 4px 8px;
+    border-radius: 12px; box-shadow: 0 2px 8px rgba(255,107,107,0.3);
+  }
+  .streak-stat { position: relative; }
+
+  /* ROADMAP */
+  .roadmap-grid { display: flex; flex-direction: column; gap: 16px; }
+
+  .topic-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .topic-card:hover { border-color: var(--border2); }
+  .topic-card.expanded { border-color: var(--border2); }
+
+  .topic-header {
+    display: flex; align-items: center; gap: 14px; padding: 1.1rem 1.4rem; cursor: pointer;
+    user-select: none;
+  }
+  .topic-icon {
+    width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center;
+    justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+  }
+  .topic-title-block { flex: 1; }
+  .topic-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .topic-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .topic-progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .topic-pct { font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--muted); min-width: 36px; text-align: right; }
+  .progress-bar-wrap { width: 80px; height: 5px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+  .chevron { color: var(--muted); font-size: 0.8rem; transition: transform 0.25s; margin-left: 6px; }
+  .topic-card.expanded .chevron { transform: rotate(180deg); }
+
+  .topic-body { display: none; padding: 0 1.4rem 1.4rem; }
+  .topic-card.expanded .topic-body { display: block; }
+
+  .subtopic-list { display: flex; flex-direction: column; gap: 8px; }
+  .subtopic-item {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--bg3); border-radius: 8px; padding: 10px 14px;
+    border: 1px solid transparent; transition: border-color 0.15s;
+  }
+  .subtopic-item:hover { border-color: var(--border2); }
+  .subtopic-check {
+    width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--border2);
+    background: transparent; cursor: pointer; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .subtopic-check.done { background: var(--accent2); border-color: var(--accent2); }
+  .subtopic-check.done::after { content: '✓'; color: #09090f; font-size: 11px; font-weight: 700; }
+  .subtopic-name { font-size: 0.875rem; flex: 1; }
+  .subtopic-name.done { color: var(--muted); text-decoration: line-through; }
+  .difficulty-badge {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; padding: 2px 8px; border-radius: 4px;
+  }
+  .diff-beg { background: rgba(0,212,170,0.12); color: var(--accent2); }
+  .diff-int { background: rgba(255,169,77,0.12); color: var(--accent4); }
+  .diff-adv { background: rgba(255,107,107,0.12); color: var(--accent3); }
+  .practice-btn {
+    background: none; border: 1px solid var(--border2); color: var(--muted); font-size: 0.72rem;
+    padding: 3px 8px; border-radius: 5px; cursor: pointer; font-family: 'DM Mono', monospace;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .practice-btn:hover { border-color: var(--accent1); color: var(--accent1); }
+
+  /* NOTES */
+  .notes-btn {
+    background: none; border: 1px solid var(--border2); color: var(--muted); font-size: 0.72rem;
+    padding: 3px 8px; border-radius: 5px; cursor: pointer; font-family: 'DM Mono', monospace;
+    transition: all 0.15s; margin-left: 6px;
+  }
+  .notes-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .notes-modal {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(9,9,15,0.8);
+    display: flex; align-items: center; justify-content: center; z-index: 2000;
+    opacity: 0; visibility: hidden; transition: all 0.2s;
+  }
+  .notes-modal.active { opacity: 1; visibility: visible; }
+  .notes-content {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.5rem; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;
+  }
+  .notes-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;
+  }
+  .notes-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+  .notes-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; padding: 4px; }
+  .notes-textarea {
+    width: 100%; min-height: 120px; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); padding: 12px; font-family: 'Inter', sans-serif;
+    font-size: 0.9rem; resize: vertical; outline: none;
+  }
+  .notes-textarea:focus { border-color: var(--accent1); }
+  .notes-actions { display: flex; gap: 8px; margin-top: 1rem; justify-content: flex-end; }
+  .notes-save {
+    background: var(--accent1); border: none; color: #09090f; font-size: 0.85rem;
+    padding: 8px 16px; border-radius: 6px; cursor: pointer; font-family: 'Inter', sans-serif;
+    font-weight: 500;
+  }
+  .notes-save:hover { background: #5a52cc; }
+
+  /* TIME TRACKING */
+  .time-btn {
+    background: none; border: 1px solid var(--border2); color: var(--muted); font-size: 0.72rem;
+    padding: 3px 8px; border-radius: 5px; cursor: pointer; font-family: 'DM Mono', monospace;
+    transition: all 0.15s; margin-left: 6px;
+  }
+  .time-btn:hover { border-color: var(--accent4); color: var(--accent4); }
+  .time-btn.active { background: rgba(255,169,77,0.15); border-color: var(--accent4); color: var(--accent4); }
+  .time-display {
+    font-size: 0.75rem; color: var(--muted); margin-left: 6px; font-family: 'DM Mono', monospace;
+  }
+
+  /* GOALS */
+  .goals-section {
+    margin-top: 2rem; padding: 1.5rem; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .goals-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 1rem; }
+  .goal-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .goal-item:last-child { border-bottom: none; }
+  .goal-check {
+    width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--border2);
+    background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .goal-check.done { background: var(--accent2); border-color: var(--accent2); }
+  .goal-check.done::after { content: '✓'; color: #09090f; font-size: 14px; font-weight: 700; }
+  .goal-text { flex: 1; font-size: 0.9rem; }
+  .goal-meta { font-size: 0.75rem; color: var(--muted); }
+
+  /* RESOURCES */
+  .resources-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+  .resources-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .resource-links { display: flex; flex-direction: column; gap: 6px; }
+  .resource-link {
+    display: flex; align-items: center; gap: 8px; color: var(--accent5); text-decoration: none;
+    font-size: 0.8rem; padding: 6px 0; transition: color 0.15s;
+  }
+  .resource-link:hover { color: #5fb4fc; }
+  .resource-icon { font-size: 0.7rem; opacity: 0.7; }
+
+  /* PRACTICE PAGE */
+  .practice-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .filter-chip {
+    background: var(--bg2); border: 1px solid var(--border); color: var(--muted); font-size: 0.8rem;
+    padding: 5px 14px; border-radius: 20px; cursor: pointer; transition: all 0.15s;
+  }
+  .filter-chip:hover { border-color: var(--border2); color: var(--text); }
+  .filter-chip.active { background: rgba(108,99,255,0.15); border-color: var(--accent1); color: var(--accent1); }
+
+  .questions-list { display: flex; flex-direction: column; gap: 12px; }
+  .question-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1.2rem 1.4rem; cursor: pointer; transition: border-color 0.2s;
+  }
+  .question-card:hover { border-color: var(--border2); }
+  .question-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .q-topic-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; padding: 3px 8px; border-radius: 5px;
+    background: rgba(108,99,255,0.12); color: var(--accent1); white-space: nowrap; flex-shrink: 0;
+  }
+  .q-text { font-size: 0.9rem; font-weight: 500; line-height: 1.5; }
+  .q-meta { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  .q-answer-btn {
+    background: none; border: 1px solid var(--border2); color: var(--muted); font-size: 0.78rem;
+    padding: 4px 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+  .q-answer-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .q-answer { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .q-answer.visible { display: block; }
+  .q-answer p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .q-answer code {
+    display: block; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; margin: 8px 0; font-family: 'DM Mono', monospace; font-size: 0.8rem;
+    color: var(--accent5); white-space: pre; overflow-x: auto;
+  }
+  .solved-badge {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem;
+    background: rgba(0,212,170,0.12); color: var(--accent2);
+    border: 1px solid rgba(0,212,170,0.3); padding: 2px 8px; border-radius: 4px;
+  }
+  .q-solved-check {
+    margin-left: auto; width: 26px; height: 26px; border-radius: 6px; border: 1.5px solid var(--border2);
+    background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .q-solved-check.done { background: var(--accent2); border-color: var(--accent2); }
+  .q-solved-check.done::after { content: '✓'; color: #09090f; font-size: 12px; font-weight: 700; }
+
+  /* TRACKER PAGE */
+  .tracker-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .tracker-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; }
+  .overall-ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .ring-label { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted); }
+
+  .tracker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .tracker-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem;
+  }
+  .tc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .tc-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .tc-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.92rem; }
+  .tc-count { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+  .tc-bar-wrap { height: 6px; background: var(--bg3); border-radius: 4px; overflow: hidden; margin-bottom: 8px; }
+  .tc-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+  .tc-footer { display: flex; justify-content: space-between; }
+  .tc-pct { font-family: 'DM Mono', monospace; font-size: 0.78rem; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px; margin-top: 8px;
+  }
+
+  /* SVG Ring */
+  .ring-svg { width: 80px; height: 80px; }
+  .ring-bg { fill: none; stroke: var(--bg3); stroke-width: 6; }
+  .ring-fg { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.6s; transform-origin: center; transform: rotate(-90deg); }
+  .ring-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; fill: var(--text); dominant-baseline: middle; text-anchor: middle; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    nav { padding: 0 1rem; }
+    .page { padding: 1.2rem; }
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 5px 8px; font-size: 0.78rem; }
+  }
+
+  /* Subtle shimmer on hero */
+  .shimmer {
+    background: linear-gradient(90deg, transparent 0%, rgba(108,99,255,0.04) 50%, transparent 100%);
+    animation: shimmer 4s linear infinite;
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .hero-wrap { position: relative; overflow: hidden; border-radius: 18px; background: var(--bg2); border: 1px solid var(--border); margin-bottom: 2rem; padding: 3rem 2rem; }
+
+  /* path tag */
+  .path-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 0.7rem; padding: 3px 10px;
+    border-radius: 20px; margin-bottom: 10px;
+  }
+  .tag-de { background: rgba(116,192,252,0.12); color: var(--accent5); border: 1px solid rgba(116,192,252,0.2); }
+  .tag-ds { background: rgba(108,99,255,0.12); color: var(--accent1); border: 1px solid rgba(108,99,255,0.2); }
+  .tag-both { background: rgba(0,212,170,0.12); color: var(--accent2); border: 1px solid rgba(0,212,170,0.2); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Data<span>Path</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('roadmap')">Roadmap</button>
+    <button class="nav-tab" onclick="showPage('practice')">Practice</button>
+    <button class="nav-tab" onclick="showPage('tracker')">Tracker</button>
+  </div>
+  <div class="nav-search">
+    <input type="text" placeholder="Search topics, questions..." oninput="handleSearch(this.value)" id="search-input">
+    <div class="nav-search-results" id="search-results"></div>
+  </div>
+  <div class="progress-badge" id="nav-progress">0% complete</div>
+</nav>
+
+<!-- NOTES MODAL -->
+<div class="notes-modal" id="notes-modal">
+  <div class="notes-content">
+    <div class="notes-header">
+      <div class="notes-title" id="notes-title">Notes</div>
+      <button class="notes-close" onclick="closeNotes()">&times;</button>
+    </div>
+    <textarea class="notes-textarea" id="notes-textarea" placeholder="Add your personal notes here..."></textarea>
+    <div class="notes-actions">
+      <button class="notes-save" onclick="saveNotes()">Save Notes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== ROADMAP PAGE ======================== -->
+<div class="page active" id="page-roadmap">
+  <div class="hero-wrap">
+    <div class="shimmer"></div>
+    <div class="hero">
+      <div class="hero-eyebrow">Your complete learning path</div>
+      <h1>Data Engineering &amp;<br/><em>Data Science Roadmap</em></h1>
+      <p>Master the full stack — from SQL fundamentals to ML pipelines and cloud infrastructure. Track every topic, practice with curated questions.</p>
+      <div class="path-picker">
+        <button class="path-btn active" onclick="filterPath('all', this)">All Topics</button>
+        <button class="path-btn" onclick="filterPath('DE', this)">Data Engineering</button>
+        <button class="path-btn" onclick="filterPath('DS', this)">Data Science</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-topics" style="color:#6c63ff">0/10</div>
+      <div class="stat-label">Topics Explored</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-subtopics" style="color:#00d4aa">0</div>
+      <div class="stat-label">Subtopics Done</div>
+    </div>
+    <div class="stat-card streak-stat">
+      <div class="streak-badge" id="streak-badge">🔥 0</div>
+      <div class="stat-num" id="stat-streak" style="color:#ff6b6b">0</div>
+      <div class="stat-label">Day Streak</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-pct" style="color:#ffa94d">0%</div>
+      <div class="stat-label">Overall Progress</div>
+    </div>
+  </div>
+
+  <div class="goals-section">
+    <div class="goals-title">🎯 Learning Goals</div>
+    <div id="goals-list"></div>
+  </div>
+
+  <div class="section-label">Core Roadmap</div>
+  <div class="roadmap-grid" id="roadmap-grid"></div>
+</div>
+
+<!-- ======================== PRACTICE PAGE ======================== -->
+<div class="page" id="page-practice">
+  <div style="margin-bottom:1.5rem">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;margin-bottom:6px">Practice Questions</div>
+    <div style="color:var(--muted);font-size:0.875rem">Curated questions across every topic. Mark as solved to track progress.</div>
+  </div>
+  <div class="practice-filters" id="practice-filters"></div>
+  <div class="questions-list" id="questions-list"></div>
+</div>
+
+<!-- ======================== TRACKER PAGE ======================== -->
+<div class="page" id="page-tracker">
+  <div class="tracker-header">
+    <div>
+      <div class="tracker-title">Progress Tracker</div>
+      <div style="color:var(--muted);font-size:0.85rem;margin-top:4px">Your learning journey at a glance</div>
+    </div>
+    <div class="overall-ring-wrap">
+      <svg class="ring-svg" viewBox="0 0 80 80">
+        <circle class="ring-bg" cx="40" cy="40" r="32"/>
+        <circle class="ring-fg" id="main-ring" cx="40" cy="40" r="32" stroke="#6c63ff" stroke-dasharray="201" stroke-dashoffset="201"/>
+        <text class="ring-text" id="main-ring-text" x="40" y="40">0%</text>
+      </svg>
+      <div class="ring-label">Overall</div>
+    </div>
+  </div>
+  <div class="tracker-grid" id="tracker-grid"></div>
+
+  <div style="margin-top:2rem">
+    <div class="section-label">Question Stats</div>
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" id="tr-q-solved" style="color:#00d4aa">0</div>
+        <div class="stat-label">Questions Solved</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="tr-q-total" style="color:#6c63ff">0</div>
+        <div class="stat-label">Total Questions</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="tr-subtopics-done" style="color:#ffa94d">0</div>
+        <div class="stat-label">Subtopics Checked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="tr-subtopics-total" style="color:#ff6b6b">0</div>
+        <div class="stat-label">Total Subtopics</div>
+      </div>
+    </div>
+    <div style="margin-top:1.2rem">
+      <button onclick="exportProgress()" style="background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.3);color:#6c63ff;font-size:0.82rem;padding:8px 18px;border-radius:7px;cursor:pointer;font-family:'Inter',sans-serif;margin-right:8px;">Export Progress</button>
+      <button onclick="if(confirm('Reset all progress?')){resetAll()}" style="background:rgba(255,107,107,0.1);border:1px solid rgba(255,107,107,0.3);color:#ff6b6b;font-size:0.82rem;padding:8px 18px;border-radius:7px;cursor:pointer;font-family:'Inter',sans-serif;">Reset All Progress</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROADMAP = [
+  {
+    id: 'sql', icon: '🗄️', color: '#6c63ff', bg: 'rgba(108,99,255,0.15)',
+    title: 'SQL & Databases', path: 'both',
+    desc: 'Foundational query language for all data roles',
+    resources: [
+      { name: 'SQLZoo', url: 'https://sqlzoo.net/', type: 'practice' },
+      { name: 'LeetCode SQL', url: 'https://leetcode.com/problemset/database/', type: 'practice' },
+      { name: 'PostgreSQL Docs', url: 'https://www.postgresql.org/docs/', type: 'docs' },
+      { name: 'SQL for Data Scientists', url: 'https://www.datacamp.com/courses/introduction-to-sql', type: 'course' }
+    ],
+    subtopics: [
+      { id: 'sql-1', name: 'SELECT, WHERE, ORDER BY, LIMIT', diff: 'beg' },
+      { id: 'sql-2', name: 'JOINs (INNER, LEFT, RIGHT, FULL)', diff: 'beg' },
+      { id: 'sql-3', name: 'GROUP BY, HAVING, Aggregations', diff: 'beg' },
+      { id: 'sql-4', name: 'Subqueries & CTEs (WITH clause)', diff: 'int' },
+      { id: 'sql-5', name: 'Window Functions (ROW_NUMBER, RANK, LAG)', diff: 'int' },
+      { id: 'sql-6', name: 'Indexes, Query Optimization & EXPLAIN', diff: 'adv' },
+      { id: 'sql-7', name: 'Stored Procedures & Triggers', diff: 'adv' },
+      { id: 'sql-8', name: 'Transactions & ACID Properties', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'python', icon: '🐍', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)',
+    title: 'Python for Data', path: 'both',
+    desc: 'Primary language for data manipulation and modeling',
+    resources: [
+      { name: 'Python Official Docs', url: 'https://docs.python.org/3/', type: 'docs' },
+      { name: 'Pandas Documentation', url: 'https://pandas.pydata.org/docs/', type: 'docs' },
+      { name: 'Kaggle Learn Python', url: 'https://www.kaggle.com/learn/python', type: 'course' },
+      { name: 'Real Python', url: 'https://realpython.com/', type: 'tutorials' }
+    ],
+    subtopics: [
+      { id: 'py-1', name: 'Data Types, Control Flow, Functions', diff: 'beg' },
+      { id: 'py-2', name: 'Pandas — DataFrames, groupby, merge', diff: 'beg' },
+      { id: 'py-3', name: 'NumPy — Arrays, vectorized ops', diff: 'beg' },
+      { id: 'py-4', name: 'Data Cleaning & Preprocessing', diff: 'int' },
+      { id: 'py-5', name: 'File I/O — CSV, JSON, Parquet', diff: 'int' },
+      { id: 'py-6', name: 'OOP, Decorators, Generators', diff: 'int' },
+      { id: 'py-7', name: 'Type Hints & Testing (pytest)', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'etl', icon: '⚙️', color: '#74c0fc', bg: 'rgba(116,192,252,0.12)',
+    title: 'ETL & Data Pipelines', path: 'DE',
+    desc: 'Building robust data movement and transformation systems',
+    resources: [
+      { name: 'Airflow Documentation', url: 'https://airflow.apache.org/docs/', type: 'docs' },
+      { name: 'dbt Documentation', url: 'https://docs.getdbt.com/', type: 'docs' },
+      { name: 'Data Engineering Zoomcamp', url: 'https://github.com/DataTalksClub/data-engineering-zoomcamp', type: 'course' },
+      { name: 'Prefect Docs', url: 'https://docs.prefect.io/', type: 'docs' }
+    ],
+    subtopics: [
+      { id: 'etl-1', name: 'ETL vs ELT Concepts', diff: 'beg' },
+      { id: 'etl-2', name: 'Apache Airflow — DAGs & Operators', diff: 'int' },
+      { id: 'etl-3', name: 'dbt — Models, Tests, Macros', diff: 'int' },
+      { id: 'etl-4', name: 'Batch vs Streaming Pipelines', diff: 'int' },
+      { id: 'etl-5', name: 'Data Lineage & Observability', diff: 'adv' },
+      { id: 'etl-6', name: 'Idempotency & Pipeline Patterns', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'warehouse', icon: '🏗️', color: '#ffa94d', bg: 'rgba(255,169,77,0.12)',
+    title: 'Data Warehousing', path: 'DE',
+    desc: 'Designing scalable analytical storage systems',
+    resources: [
+      { name: 'BigQuery Documentation', url: 'https://cloud.google.com/bigquery/docs', type: 'docs' },
+      { name: 'Snowflake Documentation', url: 'https://docs.snowflake.com/', type: 'docs' },
+      { name: 'Redshift Documentation', url: 'https://docs.aws.amazon.com/redshift/', type: 'docs' },
+      { name: 'Data Warehouse Design', url: 'https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/', type: 'tutorials' }
+    ],
+    subtopics: [
+      { id: 'dw-1', name: 'OLTP vs OLAP Differences', diff: 'beg' },
+      { id: 'dw-2', name: 'Star Schema & Snowflake Schema', diff: 'int' },
+      { id: 'dw-3', name: 'Slowly Changing Dimensions (SCD)', diff: 'int' },
+      { id: 'dw-4', name: 'Snowflake / BigQuery / Redshift', diff: 'int' },
+      { id: 'dw-5', name: 'Partitioning & Clustering Strategies', diff: 'adv' },
+      { id: 'dw-6', name: 'Data Lakehouse Architecture', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'spark', icon: '⚡', color: '#ff6b6b', bg: 'rgba(255,107,107,0.12)',
+    title: 'Apache Spark', path: 'DE',
+    desc: 'Distributed computing for large-scale data processing',
+    resources: [
+      { name: 'Spark Documentation', url: 'https://spark.apache.org/docs/latest/', type: 'docs' },
+      { name: 'PySpark Documentation', url: 'https://spark.apache.org/docs/latest/api/python/', type: 'docs' },
+      { name: 'Databricks Learning', url: 'https://academy.databricks.com/', type: 'course' },
+      { name: 'Spark The Definitive Guide', url: 'https://www.oreilly.com/library/view/spark-the-definitive/9781491912201/', type: 'book' }
+    ],
+    subtopics: [
+      { id: 'sp-1', name: 'RDDs, DataFrames, Datasets', diff: 'int' },
+      { id: 'sp-2', name: 'Spark SQL & PySpark', diff: 'int' },
+      { id: 'sp-3', name: 'Transformations vs Actions', diff: 'int' },
+      { id: 'sp-4', name: 'Spark Streaming & Structured Streaming', diff: 'adv' },
+      { id: 'sp-5', name: 'Partitioning, Caching, Broadcast Joins', diff: 'adv' },
+      { id: 'sp-6', name: 'Spark on Kubernetes / Databricks', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'cloud', icon: '☁️', color: '#a9e34b', bg: 'rgba(169,227,75,0.1)',
+    title: 'Cloud Platforms', path: 'DE',
+    desc: 'AWS, GCP, Azure for data infrastructure',
+    resources: [
+      { name: 'AWS Data Analytics', url: 'https://aws.amazon.com/big-data/', type: 'docs' },
+      { name: 'Google Cloud Data', url: 'https://cloud.google.com/data', type: 'docs' },
+      { name: 'Azure Data Services', url: 'https://azure.microsoft.com/en-us/products/category/databases/', type: 'docs' },
+      { name: 'Cloud Data Engineering', url: 'https://www.coursera.org/specializations/google-cloud-data-engineering', type: 'course' }
+    ],
+    subtopics: [
+      { id: 'cl-1', name: 'Cloud Storage — S3, GCS, ADLS', diff: 'beg' },
+      { id: 'cl-2', name: 'Compute — EC2, GCE, VMs', diff: 'beg' },
+      { id: 'cl-3', name: 'Managed Services — Glue, Dataflow, ADF', diff: 'int' },
+      { id: 'cl-4', name: 'IAM, VPCs, Security Groups', diff: 'int' },
+      { id: 'cl-5', name: 'Cost Optimization Strategies', diff: 'adv' },
+      { id: 'cl-6', name: 'Infrastructure as Code (Terraform)', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'stats', icon: '📊', color: '#da77f2', bg: 'rgba(218,119,242,0.12)',
+    title: 'Statistics & Probability', path: 'DS',
+    desc: 'Mathematical foundation for data science',
+    resources: [
+      { name: 'Khan Academy Statistics', url: 'https://www.khanacademy.org/math/statistics-probability', type: 'course' },
+      { name: 'StatQuest YouTube', url: 'https://www.youtube.com/c/joshstarmer', type: 'tutorials' },
+      { name: 'Statistics for Data Scientists', url: 'https://www.coursera.org/learn/statistics-for-data-scientists', type: 'course' },
+      { name: 'Practical Statistics for DS', url: 'https://www.oreilly.com/library/view/practical-statistics-for/9781491952955/', type: 'book' }
+    ],
+    subtopics: [
+      { id: 'st-1', name: 'Descriptive Stats — Mean, Std, Percentiles', diff: 'beg' },
+      { id: 'st-2', name: 'Probability Distributions', diff: 'int' },
+      { id: 'st-3', name: 'Hypothesis Testing & p-values', diff: 'int' },
+      { id: 'st-4', name: 'Confidence Intervals & Statistical Power', diff: 'int' },
+      { id: 'st-5', name: 'Bayesian Statistics', diff: 'adv' },
+      { id: 'st-6', name: 'A/B Testing & Experimentation', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'ml', icon: '🤖', color: '#6c63ff', bg: 'rgba(108,99,255,0.15)',
+    title: 'Machine Learning', path: 'DS',
+    desc: 'Core ML algorithms and model training techniques',
+    resources: [
+      { name: 'Scikit-learn Docs', url: 'https://scikit-learn.org/stable/', type: 'docs' },
+      { name: 'Coursera ML Course', url: 'https://www.coursera.org/learn/machine-learning', type: 'course' },
+      { name: 'Fast.ai', url: 'https://www.fast.ai/', type: 'course' },
+      { name: 'Hands-on ML Book', url: 'https://www.oreilly.com/library/view/hands-on-machine-learning/9781492032632/', type: 'book' }
+    ],
+    subtopics: [
+      { id: 'ml-1', name: 'Supervised — Regression & Classification', diff: 'beg' },
+      { id: 'ml-2', name: 'Unsupervised — Clustering, PCA', diff: 'int' },
+      { id: 'ml-3', name: 'Scikit-Learn — Pipelines, Cross-validation', diff: 'int' },
+      { id: 'ml-4', name: 'Gradient Boosting — XGBoost, LightGBM', diff: 'int' },
+      { id: 'ml-5', name: 'Feature Engineering & Selection', diff: 'int' },
+      { id: 'ml-6', name: 'Model Evaluation — ROC, AUC, F1', diff: 'int' },
+      { id: 'ml-7', name: 'Regularization — L1, L2, Dropout', diff: 'adv' },
+      { id: 'ml-8', name: 'Hyperparameter Tuning — Optuna, GridSearch', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'dl', icon: '🧠', color: '#00d4aa', bg: 'rgba(0,212,170,0.12)',
+    title: 'Deep Learning & NLP', path: 'DS',
+    desc: 'Neural networks, transformers, and language models',
+    resources: [
+      { name: 'PyTorch Documentation', url: 'https://pytorch.org/docs/', type: 'docs' },
+      { name: 'TensorFlow Docs', url: 'https://www.tensorflow.org/learn', type: 'docs' },
+      { name: 'Hugging Face Course', url: 'https://huggingface.co/course', type: 'course' },
+      { name: 'Deep Learning Book', url: 'https://www.deeplearningbook.org/', type: 'book' }
+    ],
+    subtopics: [
+      { id: 'dl-1', name: 'Neural Networks — Forward & Backprop', diff: 'int' },
+      { id: 'dl-2', name: 'CNNs for Image Tasks', diff: 'int' },
+      { id: 'dl-3', name: 'RNNs, LSTMs, GRUs', diff: 'adv' },
+      { id: 'dl-4', name: 'Transformers & Attention Mechanism', diff: 'adv' },
+      { id: 'dl-5', name: 'Fine-tuning LLMs & Hugging Face', diff: 'adv' },
+      { id: 'dl-6', name: 'PyTorch & TensorFlow Fundamentals', diff: 'adv' },
+    ]
+  },
+  {
+    id: 'mlops', icon: '🔧', color: '#ffa94d', bg: 'rgba(255,169,77,0.12)',
+    title: 'MLOps & Deployment', path: 'DS',
+    desc: 'Taking models from notebook to production',
+    resources: [
+      { name: 'MLflow Documentation', url: 'https://mlflow.org/docs/latest/index.html', type: 'docs' },
+      { name: 'MLOps Zoomcamp', url: 'https://github.com/DataTalksClub/mlops-zoomcamp', type: 'course' },
+      { name: 'DVC Documentation', url: 'https://dvc.org/doc', type: 'docs' },
+      { name: 'Made With ML', url: 'https://madewithml.com/', type: 'tutorials' }
+    ],
+    subtopics: [
+      { id: 'mo-1', name: 'Docker for ML Projects', diff: 'int' },
+      { id: 'mo-2', name: 'Model Serving — FastAPI, Flask', diff: 'int' },
+      { id: 'mo-3', name: 'MLflow — Tracking, Registry, Deployment', diff: 'int' },
+      { id: 'mo-4', name: 'CI/CD for ML Pipelines', diff: 'adv' },
+      { id: 'mo-5', name: 'Feature Stores — Feast, Tecton', diff: 'adv' },
+      { id: 'mo-6', name: 'Model Monitoring & Drift Detection', diff: 'adv' },
+    ]
+  },
+];
+
+const GOALS = [
+  { id: 'goal-1', text: 'Complete all SQL fundamentals', target: 8, type: 'subtopics', topics: ['sql'] },
+  { id: 'goal-2', text: 'Master Python data manipulation', target: 7, type: 'subtopics', topics: ['python'] },
+  { id: 'goal-3', text: 'Learn ETL pipeline basics', target: 6, type: 'subtopics', topics: ['etl'] },
+  { id: 'goal-4', text: 'Solve 10 practice questions', target: 10, type: 'questions' },
+  { id: 'goal-5', text: 'Complete a full data engineering path', target: 6, type: 'topics', path: 'DE' },
+  { id: 'goal-6', text: 'Complete a full data science path', target: 5, type: 'topics', path: 'DS' },
+];
+
+const QUESTIONS = [
+  // SQL
+  { id: 'q1', topic: 'sql', topicLabel: 'SQL', diff: 'beg', text: 'Write a query to find the second highest salary from an employees table.', answer: 'Use DENSE_RANK or a subquery:\n\nSELECT salary\nFROM (\n  SELECT salary,\n    DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n  FROM employees\n) t\nWHERE rnk = 2;', hasCode: true },
+  { id: 'q2', topic: 'sql', topicLabel: 'SQL', diff: 'int', text: 'Explain the difference between RANK(), DENSE_RANK(), and ROW_NUMBER() window functions.', answer: 'ROW_NUMBER() assigns a unique sequential integer to every row. RANK() assigns the same rank to ties, then skips the next rank(s). DENSE_RANK() assigns the same rank to ties but does NOT skip — ranks are consecutive. Example: values 10,10,5 → ROW_NUMBER: 1,2,3 | RANK: 1,1,3 | DENSE_RANK: 1,1,2', hasCode: false },
+  { id: 'q3', topic: 'sql', topicLabel: 'SQL', diff: 'int', text: 'What is the difference between a CTE and a subquery? When would you prefer one over the other?', answer: 'A CTE (WITH clause) is a named temporary result set that improves readability and can be referenced multiple times. A subquery is inline and can\'t be reused. Prefer CTEs for complex multi-step logic, readability, and when you need to reference the same derived table twice. Prefer subqueries for simple, one-off filters.', hasCode: false },
+  { id: 'q4', topic: 'sql', topicLabel: 'SQL', diff: 'adv', text: 'What is a covering index and how does it improve query performance?', answer: 'A covering index includes all columns needed by a query in the index itself, so the database engine never needs to go back to the main table (no "heap lookup"). This eliminates random I/O. Example: if a query does SELECT name, salary WHERE dept = \'IT\', an index on (dept, name, salary) covers the whole query.', hasCode: false },
+  // Python
+  { id: 'q5', topic: 'python', topicLabel: 'Python', diff: 'beg', text: 'How do you handle missing values in a Pandas DataFrame? Name at least 3 methods.', answer: 'Three common methods:\n\n1. dropna()  — remove rows/cols with NaN\n2. fillna(value) — fill with a constant, mean, or forward-fill\n3. interpolate() — estimate values based on neighbouring data\n\ndf[\'col\'].fillna(df[\'col\'].mean(), inplace=True)', hasCode: true },
+  { id: 'q6', topic: 'python', topicLabel: 'Python', diff: 'int', text: 'What is the difference between apply(), map(), and applymap() in Pandas?', answer: 'map() works on a Series, element-wise. apply() works on a Series or DataFrame — on a DataFrame it applies a function along an axis (rows or columns). applymap() (now deprecated in favour of map() on DataFrames) applied a function element-wise to every cell of a DataFrame. Use apply() for row/column-level aggregations; map() for simple element-wise transforms on a Series.', hasCode: false },
+  { id: 'q7', topic: 'python', topicLabel: 'Python', diff: 'adv', text: 'Explain Python generators and how they are useful in data engineering contexts.', answer: 'A generator uses yield to produce values lazily — one at a time — instead of loading everything into memory. In data engineering, this is critical when streaming large files or API responses:\n\ndef read_csv_chunks(path):\n    with open(path) as f:\n        for line in f:\n            yield line.strip().split(\',\')', hasCode: true },
+  // ETL
+  { id: 'q8', topic: 'etl', topicLabel: 'ETL', diff: 'int', text: 'What is idempotency in data pipelines and why is it important?', answer: 'An idempotent pipeline produces the same result whether run once or many times. This is critical for fault tolerance — if a pipeline fails halfway, you can re-run it safely without duplicating or corrupting data. Achieved by using MERGE/UPSERT statements, truncate-and-reload patterns, or partitioned writes keyed on a date or batch ID.', hasCode: false },
+  { id: 'q9', topic: 'etl', topicLabel: 'ETL', diff: 'adv', text: 'What is the difference between ETL and ELT? When does ELT make more sense?', answer: 'ETL transforms data before loading it into the destination. ELT loads raw data first, then transforms it inside the data warehouse using SQL (e.g. dbt). ELT makes sense when the warehouse is powerful enough (Snowflake, BigQuery) to handle transformations cheaply, and when you want to preserve raw data for reprocessing. ETL is better when data is sensitive and must be cleaned before landing.', hasCode: false },
+  // Data Warehouse
+  { id: 'q10', topic: 'warehouse', topicLabel: 'Warehouse', diff: 'int', text: 'Explain Star Schema vs Snowflake Schema. What are the tradeoffs?', answer: 'Star Schema: a central fact table directly joined to denormalized dimension tables. Simpler queries, better query performance, but more storage redundancy. Snowflake Schema: dimension tables are normalized into sub-dimensions. Less redundancy, smaller storage, but more complex joins and slower queries. Use Star Schema for analytics-heavy workloads (OLAP), Snowflake Schema when storage is a constraint.', hasCode: false },
+  { id: 'q11', topic: 'warehouse', topicLabel: 'Warehouse', diff: 'adv', text: 'What is a Slowly Changing Dimension (SCD) Type 2 and how is it implemented?', answer: 'SCD Type 2 tracks historical changes by adding a new row for each change, with start_date, end_date, and is_current columns. When a dimension record changes (e.g. customer moves city), you set the old row\'s end_date and is_current=false, then insert a new row with the new data. This preserves full history for historical analysis.', hasCode: false },
+  // Spark
+  { id: 'q12', topic: 'spark', topicLabel: 'Spark', diff: 'int', text: 'What is the difference between transformations and actions in Spark?', answer: 'Transformations (map, filter, groupBy) are lazy — they define a computation graph but don\'t execute until an action is called. Actions (collect, count, write) trigger actual computation. This lazy evaluation allows Spark to optimize the execution plan (Catalyst optimizer) before running. Narrow transformations don\'t require a shuffle; wide transformations (groupBy, join) do.', hasCode: false },
+  { id: 'q13', topic: 'spark', topicLabel: 'Spark', diff: 'adv', text: 'What causes data skew in Spark and how do you fix it?', answer: 'Data skew occurs when one partition has significantly more data than others (e.g. a key with millions of rows). It causes some tasks to take much longer than others. Fixes: (1) Salting — add a random prefix to the skewed key to distribute it. (2) Broadcast join — if one side is small, broadcast it to avoid shuffle. (3) skewHint() in Spark 3.x. (4) Repartition on a more even key.', hasCode: false },
+  // Stats
+  { id: 'q14', topic: 'stats', topicLabel: 'Statistics', diff: 'int', text: 'What is a p-value and what does p < 0.05 actually mean?', answer: 'The p-value is the probability of observing results at least as extreme as your data, assuming the null hypothesis is true. p < 0.05 means there is less than a 5% chance of getting this result if there is no real effect. It does NOT mean there is a 95% chance the hypothesis is true. It is a threshold for deciding when to reject the null hypothesis, not a measure of effect size or practical significance.', hasCode: false },
+  { id: 'q15', topic: 'stats', topicLabel: 'Statistics', diff: 'adv', text: 'What is the difference between Type I and Type II errors in hypothesis testing?', answer: 'Type I error (False Positive): Rejecting the null hypothesis when it is actually true. Controlled by significance level alpha (e.g. 0.05). Type II error (False Negative): Failing to reject the null when it is actually false. Controlled by statistical power (1 - beta). There is a tradeoff: reducing Type I error (stricter alpha) increases the risk of Type II error. Power analysis determines the sample size needed to detect a real effect.', hasCode: false },
+  // ML
+  { id: 'q16', topic: 'ml', topicLabel: 'ML', diff: 'int', text: 'What is the bias-variance tradeoff in machine learning?', answer: 'Bias: error from wrong assumptions — underfitting. High bias models are too simple (e.g. linear regression on nonlinear data). Variance: error from sensitivity to training data fluctuations — overfitting. High variance models memorize training data. The tradeoff: increasing model complexity reduces bias but increases variance. Optimal models balance both. Regularization, cross-validation, and ensemble methods help manage this tradeoff.', hasCode: false },
+  { id: 'q17', topic: 'ml', topicLabel: 'ML', diff: 'adv', text: 'How does gradient boosting work? How is it different from bagging (Random Forest)?', answer: 'Gradient Boosting builds trees sequentially — each tree corrects the residual errors of the previous ensemble, fitting the gradient of the loss function. Bagging (Random Forest) builds trees in parallel on bootstrapped samples and averages their predictions. Boosting is typically more accurate but more prone to overfitting and slower to train. Random Forests are faster, more robust, and better when data is noisy.', hasCode: false },
+  // Deep Learning
+  { id: 'q18', topic: 'dl', topicLabel: 'Deep Learning', diff: 'adv', text: 'Explain the attention mechanism and why it was a breakthrough for NLP.', answer: 'Attention allows a model to focus on different parts of the input when producing each output token, rather than compressing everything into a fixed-size vector (like RNNs). Self-attention computes a weighted sum of all token representations, where weights are learned from query-key dot products. This enables transformers to model long-range dependencies efficiently, in parallel (unlike RNNs), leading to models like BERT and GPT.', hasCode: false },
+  // MLOps
+  { id: 'q19', topic: 'mlops', topicLabel: 'MLOps', diff: 'int', text: 'What is model drift and how do you monitor for it in production?', answer: 'Data drift: the statistical distribution of input features changes over time. Concept drift: the relationship between inputs and the target variable changes (model becomes less accurate). Monitor by: (1) tracking prediction distribution over time. (2) Comparing feature distributions with KL divergence or PSI. (3) Setting up performance dashboards with real labels when available. Tools: Evidently AI, MLflow, WhyLogs, Grafana.', hasCode: false },
+  // Cloud
+  { id: 'q20', topic: 'cloud', topicLabel: 'Cloud', diff: 'int', text: 'What is the difference between object storage (S3) and a distributed file system (HDFS)?', answer: 'S3 is object storage — flat namespace, HTTP-based API, infinite scale, no data locality, optimized for sequential reads. HDFS is a distributed block-based file system with data locality (compute runs where data lives), best suited for Hadoop-era MapReduce. In modern cloud architectures, S3 + Spark/Trino is preferred over HDFS because it separates storage and compute, allowing each to scale independently.', hasCode: false },
+];
+
+// ---------- STATE ----------
+let state = {};
+try { state = JSON.parse(localStorage.getItem('datapath_state') || '{}'); } catch(e) {}
+function save() { try { localStorage.setItem('datapath_state', JSON.stringify(state)); } catch(e) {} }
+
+function isSubDone(id) { return !!state['sub_' + id]; }
+function setSubDone(id, v) { state['sub_' + id] = v; save(); }
+function isQSolved(id) { return !!state['q_' + id]; }
+function setQSolved(id, v) { state['q_' + id] = v; save(); }
+function getNotes(id) { return state['notes_' + id] || ''; }
+function setNotes(id, v) { state['notes_' + id] = v; save(); }
+
+// ---------- SEARCH ----------
+let currentSearchQuery = '';
+function handleSearch(query) {
+  currentSearchQuery = query.toLowerCase();
+  const resultsEl = document.getElementById('search-results');
+  if (!query.trim()) {
+    resultsEl.style.display = 'none';
+    return;
+  }
+
+  const results = [];
+  // Search topics
+  ROADMAP.forEach(topic => {
+    if (topic.title.toLowerCase().includes(currentSearchQuery) ||
+        topic.desc.toLowerCase().includes(currentSearchQuery)) {
+      results.push({
+        type: 'Topic',
+        title: topic.title,
+        meta: topic.desc,
+        action: () => { showPage('roadmap'); filterPath('all'); setTimeout(() => toggleCard(topic.id), 100); }
+      });
+    }
+    // Search subtopics
+    topic.subtopics.forEach(sub => {
+      if (sub.name.toLowerCase().includes(currentSearchQuery)) {
+        results.push({
+          type: 'Subtopic',
+          title: sub.name,
+          meta: `${topic.title} • ${sub.diff === 'beg' ? 'Beginner' : sub.diff === 'int' ? 'Intermediate' : 'Advanced'}`,
+          action: () => { showPage('roadmap'); filterPath('all'); setTimeout(() => toggleCard(topic.id), 100); }
+        });
+      }
+    });
+  });
+  // Search questions
+  QUESTIONS.forEach(q => {
+    if (q.text.toLowerCase().includes(currentSearchQuery) ||
+        q.answer.toLowerCase().includes(currentSearchQuery)) {
+      results.push({
+        type: 'Question',
+        title: q.text.substring(0, 60) + (q.text.length > 60 ? '...' : ''),
+        meta: q.topicLabel,
+        action: () => { showPage('practice'); filterQuestions(q.topic); setTimeout(() => document.getElementById('qcard-' + q.id).scrollIntoView(), 100); }
+      });
+    }
+  });
+
+  if (results.length === 0) {
+    resultsEl.innerHTML = '<div class="search-result">No results found</div>';
+  } else {
+    resultsEl.innerHTML = results.slice(0, 8).map(r =>
+      `<div class="search-result" onclick="this.resultAction()">
+        <div class="search-result-type">${r.type}</div>
+        <div class="search-result-title">${r.title}</div>
+        <div class="search-result-meta">${r.meta}</div>
+      </div>`
+    ).join('');
+    results.forEach((r, i) => {
+      document.querySelectorAll('.search-result')[i].resultAction = r.action;
+    });
+  }
+  resultsEl.style.display = 'block';
+}
+
+// Close search results when clicking outside
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.nav-search')) {
+    document.getElementById('search-results').style.display = 'none';
+  }
+});
+
+// ---------- NOTES ----------
+let currentNotesId = '';
+function openNotes(id, title) {
+  currentNotesId = id;
+  document.getElementById('notes-title').textContent = `Notes: ${title}`;
+  document.getElementById('notes-textarea').value = getNotes(id);
+  document.getElementById('notes-modal').classList.add('active');
+  document.getElementById('notes-textarea').focus();
+}
+
+function closeNotes() {
+  document.getElementById('notes-modal').classList.remove('active');
+  currentNotesId = '';
+}
+
+function saveNotes() {
+  if (currentNotesId) {
+    const text = document.getElementById('notes-textarea').value;
+    setNotes(currentNotesId, text);
+    recordActivity();
+    closeNotes();
+  }
+}
+
+// ---------- TIME TRACKING ----------
+let activeTimer = null;
+let timerStart = null;
+
+function getTimeSpent(id) { return state['time_' + id] || 0; }
+function setTimeSpent(id, v) { state['time_' + id] = v; save(); }
+function isCurrentlyTiming(id) { return activeTimer === id; }
+
+function toggleTimer(id) {
+  if (activeTimer === id) {
+    // Stop timer
+    const elapsed = Date.now() - timerStart;
+    const current = getTimeSpent(id);
+    setTimeSpent(id, current + elapsed);
+    activeTimer = null;
+    timerStart = null;
+  } else {
+    // Stop any existing timer
+    if (activeTimer) {
+      const elapsed = Date.now() - timerStart;
+      const current = getTimeSpent(activeTimer);
+      setTimeSpent(activeTimer, current + elapsed);
+    }
+    // Start new timer
+    activeTimer = id;
+    timerStart = Date.now();
+  }
+  renderRoadmap(); // Re-render to update button states
+}
+
+function formatTime(ms) {
+  const seconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(seconds / 60);
+  const hours = Math.floor(minutes / 60);
+  if (hours > 0) return `${hours}h ${minutes % 60}m`;
+  if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
+  return `${seconds}s`;
+}
+
+// ---------- GOALS ----------
+function renderGoals() {
+  const goalsEl = document.getElementById('goals-list');
+  goalsEl.innerHTML = GOALS.map(goal => {
+    let current = 0;
+    let target = goal.target;
+
+    if (goal.type === 'subtopics') {
+      goal.topics.forEach(topicId => {
+        const topic = ROADMAP.find(t => t.id === topicId);
+        if (topic) {
+          current += topic.subtopics.filter(s => isSubDone(s.id)).length;
+        }
+      });
+    } else if (goal.type === 'topics') {
+      const pathTopics = ROADMAP.filter(t => t.path === goal.path || t.path === 'both');
+      current = pathTopics.filter(t => {
+        const done = t.subtopics.filter(s => isSubDone(s.id)).length;
+        return done > 0;
+      }).length;
+    } else if (goal.type === 'questions') {
+      current = QUESTIONS.filter(q => isQSolved(q.id)).length;
+    }
+
+    const done = current >= target;
+    const pct = Math.min(Math.round(current / target * 100), 100);
+
+    return `
+      <div class="goal-item">
+        <div class="goal-check${done ? ' done' : ''}" onclick="toggleGoal('${goal.id}')" id="goal-chk-${goal.id}"></div>
+        <div class="goal-text">${goal.text}</div>
+        <div class="goal-meta">${current}/${target} (${pct}%)</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleGoal(id) {
+  // Goals are auto-calculated, no manual toggle needed
+  // This function exists for future manual goal setting
+}
+
+function isGoalDone(id) {
+  const goal = GOALS.find(g => g.id === id);
+  if (!goal) return false;
+
+  let current = 0;
+  if (goal.type === 'subtopics') {
+    goal.topics.forEach(topicId => {
+      const topic = ROADMAP.find(t => t.id === topicId);
+      if (topic) {
+        current += topic.subtopics.filter(s => isSubDone(s.id)).length;
+      }
+    });
+  } else if (goal.type === 'topics') {
+    const pathTopics = ROADMAP.filter(t => t.path === goal.path || t.path === 'both');
+    current = pathTopics.filter(t => {
+      const done = t.subtopics.filter(s => isSubDone(s.id)).length;
+      return done > 0;
+    }).length;
+  } else if (goal.type === 'questions') {
+    current = QUESTIONS.filter(q => isQSolved(q.id)).length;
+  }
+
+  return current >= goal.target;
+}
+
+// ---------- STREAK TRACKING ----------
+function getStreak() {
+  const today = new Date().toDateString();
+  const lastActivity = state.lastActivity || null;
+  const currentStreak = state.currentStreak || 0;
+
+  if (lastActivity === today) {
+    return currentStreak;
+  }
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toDateString();
+
+  if (lastActivity === yesterdayStr) {
+    // Continue streak
+    state.currentStreak = currentStreak + 1;
+  } else if (lastActivity !== today) {
+    // Reset streak or start new
+    state.currentStreak = hasActivityToday() ? 1 : 0;
+  }
+
+  state.lastActivity = today;
+  save();
+  return state.currentStreak;
+}
+
+function hasActivityToday() {
+  // Check if any progress was made today
+  const today = new Date().toDateString();
+  return Object.keys(state).some(key => {
+    if (key.startsWith('sub_') || key.startsWith('q_') || key.startsWith('time_')) {
+      // For simplicity, if there's any progress at all, consider it activity
+      return true;
+    }
+    return false;
+  });
+}
+
+function recordActivity() {
+  const today = new Date().toDateString();
+  if (state.lastActivity !== today) {
+    state.lastActivity = today;
+    save();
+  }
+}
+
+// ---------- HELPERS ----------
+function getResourceIcon(type) {
+  const icons = {
+    'docs': '📚',
+    'course': '🎓',
+    'tutorials': '📖',
+    'practice': '💻',
+    'book': '📗'
+  };
+  return icons[type] || '🔗';
+}
+
+// ---------- NAV ----------
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => { if(t.textContent.toLowerCase().includes(name)) t.classList.add('active'); });
+  if(name === 'tracker') renderTracker();
+  updateStats();
+}
+
+// ---------- RENDER ROADMAP ----------
+let currentPath = 'all';
+function filterPath(path, btn) {
+  currentPath = path;
+  document.querySelectorAll('.path-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRoadmap();
+}
+
+function renderRoadmap() {
+  const grid = document.getElementById('roadmap-grid');
+  grid.innerHTML = '';
+  const filtered = currentPath === 'all' ? ROADMAP : ROADMAP.filter(t => t.path === currentPath || t.path === 'both');
+  filtered.forEach(topic => {
+    const done = topic.subtopics.filter(s => isSubDone(s.id)).length;
+    const total = topic.subtopics.length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const pathTag = topic.path === 'DE' ? '<span class="path-tag tag-de">Data Engineering</span>' :
+                    topic.path === 'DS' ? '<span class="path-tag tag-ds">Data Science</span>' :
+                    '<span class="path-tag tag-both">Both Paths</span>';
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.id = 'card-' + topic.id;
+    card.innerHTML = `
+      <div class="topic-header" onclick="toggleCard('${topic.id}')">
+        <div class="topic-icon" style="background:${topic.bg};color:${topic.color}">${topic.icon}</div>
+        <div class="topic-title-block">
+          ${pathTag}
+          <div class="topic-title">${topic.title}</div>
+          <div class="topic-meta">${topic.desc} &bull; ${total} subtopics</div>
+        </div>
+        <div class="topic-progress-wrap">
+          <div>
+            <div class="topic-pct">${pct}%</div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width:${pct}%;background:${topic.color}"></div>
+            </div>
+          </div>
+          <div class="chevron">▼</div>
+        </div>
+      </div>
+      <div class="topic-body">
+        <div class="subtopic-list">
+          ${topic.subtopics.map(s => renderSubtopic(s, topic)).join('')}
+        </div>
+        ${topic.resources ? `
+        <div class="resources-section">
+          <div class="resources-title">Learning Resources</div>
+          <div class="resource-links">
+            ${topic.resources.map(r => `<a href="${r.url}" target="_blank" class="resource-link">
+              <span class="resource-icon">${getResourceIcon(r.type)}</span>
+              ${r.name}
+            </a>`).join('')}
+          </div>
+        </div>` : ''}
+      </div>`;
+    grid.appendChild(card);
+  });
+  renderGoals();
+  updateStats();
+}
+
+function renderSubtopic(s, topic) {
+  const done = isSubDone(s.id);
+  const diffClass = s.diff === 'beg' ? 'diff-beg' : s.diff === 'int' ? 'diff-int' : 'diff-adv';
+  const diffLabel = s.diff === 'beg' ? 'Beginner' : s.diff === 'int' ? 'Intermediate' : 'Advanced';
+  const qs = QUESTIONS.filter(q => q.topic === topic.id);
+  const practiceHint = qs.length ? `<button class="practice-btn" onclick="event.stopPropagation();goToPractice('${topic.id}')">Practice ↗</button>` : '';
+  const notes = getNotes(s.id);
+  const notesHint = `<button class="notes-btn" onclick="event.stopPropagation();openNotes('${s.id}', '${s.name}')">${notes ? '📝' : '📝'}</button>`;
+  const timeSpent = getTimeSpent(s.id);
+  const isTiming = isCurrentlyTiming(s.id);
+  const timeHint = `<button class="time-btn${isTiming ? ' active' : ''}" onclick="event.stopPropagation();toggleTimer('${s.id}')">${isTiming ? '⏸️' : '⏱️'}</button>`;
+  const timeDisplay = timeSpent > 0 ? `<span class="time-display">${formatTime(timeSpent)}</span>` : '';
+  return `
+    <div class="subtopic-item">
+      <div class="subtopic-check${done ? ' done' : ''}" onclick="toggleSub('${s.id}','${topic.id}')" id="chk-${s.id}"></div>
+      <div class="subtopic-name${done ? ' done' : ''}" id="name-${s.id}">${s.name}</div>
+      <span class="difficulty-badge ${diffClass}">${diffLabel}</span>
+      ${practiceHint}
+      ${notesHint}
+      ${timeHint}
+      ${timeDisplay}
+    </div>`;
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  card.classList.toggle('expanded');
+}
+
+function toggleSub(sid, tid) {
+  const v = !isSubDone(sid);
+  setSubDone(sid, v);
+  const chk = document.getElementById('chk-' + sid);
+  const name = document.getElementById('name-' + sid);
+  if(chk) { chk.classList.toggle('done', v); }
+  if(name) { name.classList.toggle('done', v); }
+  updateTopicProgress(tid);
+  recordActivity();
+  updateStats();
+}
+
+function updateTopicProgress(tid) {
+  const topic = ROADMAP.find(t => t.id === tid);
+  if(!topic) return;
+  const done = topic.subtopics.filter(s => isSubDone(s.id)).length;
+  const pct = Math.round(done / topic.subtopics.length * 100);
+  const card = document.getElementById('card-' + tid);
+  if(card) {
+    card.querySelector('.topic-pct').textContent = pct + '%';
+    card.querySelector('.progress-bar-fill').style.width = pct + '%';
+  }
+}
+
+function goToPractice(topicId) {
+  showPage('practice');
+  setTimeout(() => {
+    const chips = document.querySelectorAll('.filter-chip');
+    chips.forEach(c => { c.classList.remove('active'); if(c.dataset.topic === topicId || c.dataset.topic === 'all') {} });
+    filterQuestions(topicId);
+  }, 50);
+}
+
+// ---------- STATS ----------
+function updateStats() {
+  let totalSubs = 0, doneSubs = 0, doneTopics = 0, solvedQ = 0;
+  ROADMAP.forEach(t => {
+    totalSubs += t.subtopics.length;
+    const d = t.subtopics.filter(s => isSubDone(s.id)).length;
+    doneSubs += d;
+    if(d > 0) doneTopics++;
+  });
+  QUESTIONS.forEach(q => { if(isQSolved(q.id)) solvedQ++; });
+  const pct = totalSubs ? Math.round(doneSubs / totalSubs * 100) : 0;
+  const streak = getStreak();
+
+  setText('stat-topics', doneTopics + '/' + ROADMAP.length);
+  setText('stat-subtopics', doneSubs);
+  setText('stat-streak', streak);
+  setText('stat-pct', pct + '%');
+  setText('nav-progress', pct + '% complete');
+
+  // Update streak badge
+  const badge = document.getElementById('streak-badge');
+  if (badge) {
+    badge.textContent = `🔥 ${streak}`;
+    badge.style.display = streak > 0 ? 'block' : 'none';
+  }
+}
+function setText(id, v) { const el = document.getElementById(id); if(el) el.textContent = v; }
+
+// ---------- PRACTICE ----------
+let activeFilter = 'all';
+function renderPractice() {
+  const filtersEl = document.getElementById('practice-filters');
+  const topics = [{id:'all', label:'All Topics'}, ...ROADMAP.map(t => ({id:t.id, label:t.title}))];
+  filtersEl.innerHTML = topics.map(t =>
+    `<button class="filter-chip${t.id===activeFilter?' active':''}" data-topic="${t.id}" onclick="filterQuestions('${t.id}')">${t.label}</button>`
+  ).join('');
+  renderQuestionList(activeFilter);
+}
+
+function filterQuestions(topicId) {
+  activeFilter = topicId;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.dataset.topic === topicId));
+  renderQuestionList(topicId);
+}
+
+function renderQuestionList(filter) {
+  const list = document.getElementById('questions-list');
+  const qs = filter === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.topic === filter);
+  if(!qs.length) { list.innerHTML = '<div style="color:var(--muted);text-align:center;padding:3rem">No questions for this topic yet.</div>'; return; }
+  list.innerHTML = qs.map(q => {
+    const solved = isQSolved(q.id);
+    const diffClass = q.diff === 'beg' ? 'diff-beg' : q.diff === 'int' ? 'diff-int' : 'diff-adv';
+    const diffLabel = q.diff === 'beg' ? 'Beginner' : q.diff === 'int' ? 'Intermediate' : 'Advanced';
+    const ansHtml = q.hasCode
+      ? `<code>${q.answer}</code>`
+      : `<p>${q.answer}</p>`;
+    return `
+      <div class="question-card" id="qcard-${q.id}">
+        <div class="question-top">
+          <span class="q-topic-tag">${q.topicLabel}</span>
+          <div class="q-text">${q.text}</div>
+          <div class="q-solved-check${solved ? ' done' : ''}" id="qchk-${q.id}" onclick="toggleQSolved('${q.id}')"></div>
+        </div>
+        <div class="q-meta">
+          <span class="difficulty-badge ${diffClass}">${diffLabel}</span>
+          ${solved ? '<span class="solved-badge">Solved</span>' : ''}
+          <button class="q-answer-btn" onclick="toggleAnswer('${q.id}')">Show Answer</button>
+        </div>
+        <div class="q-answer" id="qans-${q.id}">${ansHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleAnswer(id) {
+  const el = document.getElementById('qans-' + id);
+  const btn = el.previousElementSibling.querySelector('.q-answer-btn');
+  el.classList.toggle('visible');
+  btn.textContent = el.classList.contains('visible') ? 'Hide Answer' : 'Show Answer';
+}
+
+function toggleQSolved(id) {
+  const v = !isQSolved(id);
+  setQSolved(id, v);
+  const chk = document.getElementById('qchk-' + id);
+  if(chk) chk.classList.toggle('done', v);
+  const meta = chk?.closest('.question-card')?.querySelector('.q-meta');
+  if(meta) {
+    let badge = meta.querySelector('.solved-badge');
+    if(v && !badge) { badge = document.createElement('span'); badge.className = 'solved-badge'; badge.textContent = 'Solved'; meta.insertBefore(badge, meta.querySelector('.q-answer-btn')); }
+    if(!v && badge) badge.remove();
+  }
+  recordActivity();
+  updateStats();
+}
+
+// ---------- TRACKER ----------
+function renderTracker() {
+  const grid = document.getElementById('tracker-grid');
+  let totalSubs = 0, doneSubs = 0, solvedQ = 0;
+  grid.innerHTML = ROADMAP.map(t => {
+    const done = t.subtopics.filter(s => isSubDone(s.id)).length;
+    const total = t.subtopics.length;
+    const pct = total ? Math.round(done / total * 100) : 0;
+    totalSubs += total; doneSubs += done;
+    const qTotal = QUESTIONS.filter(q => q.topic === t.id).length;
+    const qDone = QUESTIONS.filter(q => q.topic === t.id && isQSolved(q.id)).length;
+    return `
+      <div class="tracker-card">
+        <div class="tc-top">
+          <div class="tc-icon" style="background:${t.bg};color:${t.color}">${t.icon}</div>
+          <div>
+            <div class="tc-name">${t.title}</div>
+            <div class="tc-count">${done}/${total} subtopics · ${qDone}/${qTotal} questions</div>
+          </div>
+        </div>
+        <div class="tc-bar-wrap"><div class="tc-bar-fill" style="width:${pct}%;background:${t.color}"></div></div>
+        <div class="tc-footer">
+          <span class="tc-pct" style="color:${t.color}">${pct}% complete</span>
+          ${pct === 100 ? '<span style="font-size:0.75rem;color:var(--accent2)">✓ Done!</span>' : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  QUESTIONS.forEach(q => { if(isQSolved(q.id)) solvedQ++; });
+  const overallPct = totalSubs ? Math.round(doneSubs / totalSubs * 100) : 0;
+  const circ = 2 * Math.PI * 32;
+  const offset = circ - (overallPct / 100) * circ;
+  const ring = document.getElementById('main-ring');
+  const ringText = document.getElementById('main-ring-text');
+  if(ring) { ring.style.strokeDashoffset = offset; }
+  if(ringText) ringText.textContent = overallPct + '%';
+
+  setText('tr-q-solved', solvedQ);
+  setText('tr-q-total', QUESTIONS.length);
+  setText('tr-subtopics-done', doneSubs);
+  setText('tr-subtopics-total', totalSubs);
+}
+
+function resetAll() {
+  Object.keys(state).forEach(k => delete state[k]);
+  save();
+  renderRoadmap();
+  renderPractice();
+  renderTracker();
+  updateStats();
+}
+
+function exportProgress() {
+  const data = {
+    exportDate: new Date().toISOString(),
+    version: '1.0',
+    progress: {
+      subtopics: {},
+      questions: {},
+      notes: {},
+      timeSpent: {}
+    },
+    summary: {
+      totalTopics: ROADMAP.length,
+      completedTopics: ROADMAP.filter(t => t.subtopics.filter(s => isSubDone(s.id)).length > 0).length,
+      totalSubtopics: ROADMAP.reduce((sum, t) => sum + t.subtopics.length, 0),
+      completedSubtopics: ROADMAP.reduce((sum, t) => sum + t.subtopics.filter(s => isSubDone(s.id)).length, 0),
+      totalQuestions: QUESTIONS.length,
+      solvedQuestions: QUESTIONS.filter(q => isQSolved(q.id)).length,
+      totalTimeSpent: Object.keys(state).filter(k => k.startsWith('time_')).reduce((sum, k) => sum + (state[k] || 0), 0)
+    }
+  };
+
+  // Collect progress data
+  Object.keys(state).forEach(key => {
+    if (key.startsWith('sub_')) {
+      data.progress.subtopics[key.replace('sub_', '')] = state[key];
+    } else if (key.startsWith('q_')) {
+      data.progress.questions[key.replace('q_', '')] = state[key];
+    } else if (key.startsWith('notes_')) {
+      data.progress.notes[key.replace('notes_', '')] = state[key];
+    } else if (key.startsWith('time_')) {
+      data.progress.timeSpent[key.replace('time_', '')] = state[key];
+    }
+  });
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `datapath-progress-${new Date().toISOString().split('T')[0]}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// ---------- INIT ----------
+renderRoadmap();
+renderPractice();
+updateStats();
+</script>
+</body>
+</html>
